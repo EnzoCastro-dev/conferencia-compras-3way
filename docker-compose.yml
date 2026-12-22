@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: compras
+      POSTGRES_PASSWORD: compras # só para desenvolvimento local
+      POSTGRES_DB: compras
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U compras"]
+      interval: 3s
+      retries: 10
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgres://compras:compras@db:5432/compras
+    ports: ["3000:3000"]
+    depends_on:
+      db:
+        condition: service_healthy
